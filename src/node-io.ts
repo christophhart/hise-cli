@@ -45,6 +45,8 @@ export function wireScriptFileOps(session: Session): void {
  * onto a Session. Used by the TUI; the CLI does not need these.
  */
 export function wireExtendedFileOps(session: Session): void {
+	session.readTextFile = (path: string) => readFile(resolve(session.resolvePath(path)), "utf-8");
+
 	session.readBinaryFile = async (path: string) => {
 		return new Uint8Array(await readFile(resolve(session.resolvePath(path))));
 	};

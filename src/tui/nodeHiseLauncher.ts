@@ -55,13 +55,9 @@ async function isCommandOnPath(command: string): Promise<boolean> {
 function spawnDetached(command: string, args: string[]): Promise<void> {
 	return new Promise((resolve, reject) => {
 		try {
-			// On Windows with shell: true, quote the command if it contains spaces
-			const isWin = process.platform === "win32";
-			const cmd = isWin && command.includes(" ") ? `"${command}"` : command;
-			const proc = spawn(cmd, args, {
+			const proc = spawn(command, args, {
 				detached: true,
 				stdio: "ignore",
-				shell: isWin,
 			});
 			proc.unref();
 

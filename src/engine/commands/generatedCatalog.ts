@@ -5649,11 +5649,11 @@ export const GENERATED_COMMAND_CATALOG = {
 		{
 			"id": "project",
 			"title": "Project mode",
-			"summary": "Inspect projects, settings, files, and preprocessors; switch, save, load, modify, or export project data.",
+			"summary": "Check local project folders; inspect projects, settings, files, and preprocessors; switch, save, load, modify, or export project data.",
 			"vocabulary": "",
 			"invocation": [],
 			"notes": [
-				"Live project operations require HISE to be connected. Use show settings before changing a setting and show projects/files to discover valid names.",
+				"Live project operations require HISE to be connected; check reads a local folder without HISE. Use show settings before changing a setting and show projects/files to discover valid names.",
 				"Scope clauses use on <os> and for <target>; both default to all and may appear in either order.",
 				"Project verbs use positional arguments and define no verb-specific --flags. CLI calls also accept shared output flags --agent, --json, --pretty, --compact, and --select <path>, plus --mock; --dry-run is not supported for project mode."
 			],
@@ -5705,6 +5705,54 @@ export const GENERATED_COMMAND_CATALOG = {
 					}
 				},
 				{
+					"id": "project.check",
+					"mode": "project",
+					"title": "Check local project folder",
+					"purpose": "Check whether an absolute folder contains a readable project_info.xml and return its project name and version.",
+					"tags": [
+						"project",
+						"check",
+						"read-only",
+						"local"
+					],
+					"aliases": [],
+					"contexts": [],
+					"surfaces": [
+						"cli",
+						"tui"
+					],
+					"safety": "read-only",
+					"danger": false,
+					"help": {
+						"visibility": "common",
+						"order": 1
+					},
+					"recipes": {
+						"cli": {
+							"title": "CLI",
+							"argv": [
+								"hise-cli",
+								"project",
+								"check",
+								"D:\\My Project",
+								"--agent"
+							],
+							"display": "hise-cli project check \"D:\\\\My Project\" --agent"
+						},
+						"tui": {
+							"title": "TUI",
+							"lines": [
+								"/project",
+								"check \"D:\\\\My Project\""
+							],
+							"display": "/project\ncheck \"D:\\\\My Project\""
+						}
+					},
+					"notes": [
+						"For the current directory use hise-cli project check \"$PWD\" in bash or hise-cli project check \"%CD%\" in CMD. Quote paths containing spaces or shell metacharacters. A readable project_info.xml is sufficient; missing Name or Version yields null. No HISE connection is needed."
+					]
+				},
+				{
 					"id": "project.show",
 					"mode": "project",
 					"title": "Show project data",
@@ -5724,7 +5772,7 @@ export const GENERATED_COMMAND_CATALOG = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 1
+						"order": 2
 					},
 					"recipes": {
 						"cli": {
@@ -5799,7 +5847,7 @@ export const GENERATED_COMMAND_CATALOG = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 2
+						"order": 3
 					},
 					"recipes": {
 						"cli": {
@@ -5846,7 +5894,7 @@ export const GENERATED_COMMAND_CATALOG = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 3
+						"order": 4
 					},
 					"recipes": {
 						"cli": {
@@ -5917,7 +5965,7 @@ export const GENERATED_COMMAND_CATALOG = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 4
+						"order": 5
 					},
 					"recipes": {
 						"cli": {
@@ -5990,7 +6038,7 @@ export const GENERATED_COMMAND_CATALOG = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 5
+						"order": 6
 					},
 					"recipes": {
 						"cli": {
@@ -6061,7 +6109,7 @@ export const GENERATED_COMMAND_CATALOG = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 6
+						"order": 7
 					},
 					"recipes": {
 						"cli": {
@@ -6109,7 +6157,7 @@ export const GENERATED_COMMAND_CATALOG = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 7
+						"order": 8
 					},
 					"recipes": {
 						"cli": {
@@ -6203,7 +6251,7 @@ export const GENERATED_COMMAND_CATALOG = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 8
+						"order": 9
 					},
 					"recipes": {
 						"cli": {
@@ -6269,7 +6317,7 @@ export const GENERATED_COMMAND_CATALOG = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 9
+						"order": 10
 					},
 					"recipes": {
 						"cli": {
@@ -6341,7 +6389,7 @@ export const GENERATED_COMMAND_CATALOG = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 10
+						"order": 11
 					},
 					"recipes": {
 						"cli": {
@@ -6387,7 +6435,7 @@ export const GENERATED_COMMAND_CATALOG = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 11
+						"order": 12
 					},
 					"recipes": {
 						"cli": {
@@ -6446,7 +6494,7 @@ export const GENERATED_COMMAND_CATALOG = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 12
+						"order": 13
 					},
 					"recipes": {
 						"cli": {

@@ -400,6 +400,7 @@ export class CompletionEngine {
 		if (tokens.length <= 1) {
 			const verbs: CompletionItem[] = [
 				{ label: "info", detail: "Show project info" },
+				{ label: "check", detail: "check <absolute-folder-path> (local, no HISE)" },
 				{ label: "show", detail: "show projects | settings | files | preprocessors | tree" },
 				{ label: "describe", detail: "describe <key>" },
 				{ label: "switch", detail: "switch <name|path>" },

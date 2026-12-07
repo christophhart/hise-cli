@@ -49,6 +49,36 @@ function createMockSession(): {
 	return { session, mock, state, dirtyCount: () => dirty };
 }
 
+describe("ProjectMode local check", () => {
+	it("reads a quoted Windows path without HISE and returns metadata", async () => {
+		const paths: string[] = [];
+		const session: SessionContext = {
+			connection: null,
+			popMode: () => ({ type: "empty" }),
+			readTextFile: async (path) => {
+				paths.push(path);
+				return '<ProjectSettings><Name value="A &amp; B"/><Version value="2.3.0"/></ProjectSettings>';
+			},
+		};
+		const result = await new ProjectMode().parse('check "D:\\Odd folder\\#weird & name"', session);
+		expect(paths).toEqual(["D:\\Odd folder\\#weird & name\\project_info.xml"]);
+		expect(result.type).toBe("json");
+		if (result.type === "json") expect(result.value).toEqual({ path: "D:\\Odd folder\\#weird & name", name: "A & B", version: "2.3.0" });
+	});
+
+	it("accepts a POSIX path and missing optional metadata", async () => {
+		const session: SessionContext = { connection: null, popMode: () => ({ type: "empty" }), readTextFile: async () => "<ProjectSettings/>" };
+		const result = await new ProjectMode().parse("check /tmp/a space", session);
+		expect(result.type === "json" && result.value).toEqual({ path: "/tmp/a space", name: null, version: null });
+	});
+
+	it("rejects relative paths and missing files", async () => {
+		const session: SessionContext = { connection: null, popMode: () => ({ type: "empty" }), readTextFile: async () => { throw new Error("ENOENT"); } };
+		expect((await new ProjectMode().parse("check .", session)).type).toBe("error");
+		expect((await new ProjectMode().parse("check /tmp/absent", session)).type).toBe("error");
+	});
+});
+
 describe("ProjectMode identity", () => {
 	it("has correct id, name, accent, prompt", () => {
 		const mode = new ProjectMode();

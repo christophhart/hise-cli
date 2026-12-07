@@ -74,8 +74,8 @@ export class HttpHiseConnection implements HiseConnection {
 				return { error: true, message: `${response.status} — ${endpoint} not found` };
 			}
 			return (await response.json()) as HiseResponse;
-		} catch (error) {
-			return { error: true, message: `GET ${endpoint}: ${String(error)}` };
+		} catch {
+			return { error: true, message: `HISE is not available at the ${this.baseUrl} REST API. Make sure HISE is running and the REST API Server is enabled.` };
 		}
 	}
 

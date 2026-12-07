@@ -5,6 +5,8 @@
 // + parsers from project-parse.ts + formatters from project-format.ts.
 
 import { isEnvelopeResponse, isErrorResponse, isSuccessResponse, type HiseSuccessResponse } from "../hise.js";
+import { isAbsolutePath } from "../session.js";
+import { readProjectIdentity } from "../project/project-info-xml.js";
 import type { CommandResult, TreeNode } from "../result.js";
 import { errorResult, markdownResult, preformattedResult, textResult, wizardResult } from "../result.js";
 import { renderTreeBox } from "./builder-ops.js";
@@ -52,6 +54,7 @@ const EXPORT_TARGETS: Record<string, string> = {
 
 const PROJECT_VERBS = new Map<string, string>([
 	["info", "Show name + folder + scripts folder"],
+	["check", "check <absolute-folder-path> — inspect a local project_info.xml (no HISE needed)"],
 	["show", "show projects | settings | files | preprocessors [for <target>] [on <os>]"],
 	["describe", "describe <key> — full setting description"],
 	["switch", "switch <name|path> — switch active project"],
@@ -137,6 +140,10 @@ export class ProjectMode implements Mode {
 			return errorResult(`Unknown /project command: "${verb}". Type \`help\` for the list.`);
 		}
 
+		if (verb === "check") {
+			return this.handleCheck(rest, session);
+		}
+
 		if (verb === "create") {
 			return this.handleCreate(session);
 		}
@@ -175,6 +182,31 @@ export class ProjectMode implements Mode {
 	}
 
 	// ── Verb handlers ───────────────────────────────────────────────
+
+	private async handleCheck(rest: string, session: SessionContext): Promise<CommandResult> {
+		// The CLI joins argv with spaces, so treat the entire remainder as one path.
+		// Shell quotes have already been removed; TUI input may still have them.
+		const raw = rest.trim();
+		const folder = raw.length >= 2 && (raw[0] === '"' || raw[0] === "'") && raw.at(-1) === raw[0]
+			? raw.slice(1, -1) : raw;
+		if (!folder || !isAbsolutePath(folder)) {
+			return errorResult("check requires an absolute project folder path (use $PWD in bash or %CD% in CMD).");
+		}
+		if (!session.readTextFile) return errorResult("Local file access is unavailable.");
+		const xmlPath = `${folder.replace(/[/\\]+$/, "")}${folder.includes("\\") ? "\\" : "/"}project_info.xml`;
+		let xml: string;
+		try {
+			xml = await session.readTextFile(xmlPath);
+		} catch {
+			return errorResult(`Not a HISE project (cannot read project_info.xml): ${folder}`);
+		}
+		const { name, version } = readProjectIdentity(xml);
+		return {
+			type: "json",
+			value: { path: folder, name, version },
+			fallbackText: `HISE project: ${name ?? "(unknown name)"} (${version ?? "unknown version"})\n${folder}`,
+		};
+	}
 
 	private async handleInfo(session: SessionContext): Promise<CommandResult> {
 		const response = await session.connection!.get("/api/status");

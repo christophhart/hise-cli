@@ -58,6 +58,21 @@ function requireField(xml: string, tag: string, file: string): string {
 	return value;
 }
 
+/** Best-effort identity for a project folder check; other settings are optional. */
+export function readProjectIdentity(xml: string): { name: string | null; version: string | null } {
+	const decode = (value: string | null): string | null => value?.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (entity, code: string) => {
+		switch (code) {
+			case "amp": return "&";
+			case "lt": return "<";
+			case "gt": return ">";
+			case "quot": return '"';
+			case "apos": return "'";
+			default: return String.fromCodePoint(parseInt(code.slice(code[1]?.toLowerCase() === "x" ? 2 : 1), code[1]?.toLowerCase() === "x" ? 16 : 10));
+		}
+	}) ?? null;
+	return { name: decode(readField(xml, "Name")), version: decode(readField(xml, "Version")) };
+}
+
 /** Parse the contents of a HISE `project_info.xml` file. */
 export function parseProjectInfo(xml: string): ProjectInfo {
 	if (!/<ProjectSettings\b/.test(xml)) {

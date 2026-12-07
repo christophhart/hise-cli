@@ -8,7 +8,7 @@ const ALLOWED_TOOLS = new Set([
 ]);
 
 export class RestDocumentationHost {
-	constructor({ baseUrl = "http://localhost:4406", fetchImpl = fetch, timeoutMs = 10_000 } = {}) {
+	constructor({ baseUrl = "https://mcp.hise.dev", fetchImpl = fetch, timeoutMs = 10_000 } = {}) {
 		this.baseUrl = normalizeBaseUrl(baseUrl);
 		this.fetchImpl = fetchImpl;
 		this.timeoutMs = timeoutMs;

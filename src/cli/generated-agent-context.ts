@@ -5883,11 +5883,11 @@ export const GENERATED_AGENT_CONTEXT = {
 		{
 			"id": "project",
 			"title": "Project mode",
-			"summary": "Inspect projects, settings, files, and preprocessors; switch, save, load, modify, or export project data.",
+			"summary": "Check local project folders; inspect projects, settings, files, and preprocessors; switch, save, load, modify, or export project data.",
 			"vocabulary": "",
 			"invocation": [],
 			"notes": [
-				"Live project operations require HISE to be connected. Use show settings before changing a setting and show projects/files to discover valid names.",
+				"Live project operations require HISE to be connected; check reads a local folder without HISE. Use show settings before changing a setting and show projects/files to discover valid names.",
 				"Scope clauses use on <os> and for <target>; both default to all and may appear in either order.",
 				"Project verbs use positional arguments and define no verb-specific --flags. CLI calls also accept shared output flags --agent, --json, --pretty, --compact, and --select <path>, plus --mock; --dry-run is not supported for project mode."
 			],
@@ -5948,6 +5948,64 @@ export const GENERATED_AGENT_CONTEXT = {
 					}
 				},
 				{
+					"id": "project.check",
+					"title": "Check local project folder",
+					"purpose": "Check whether an absolute folder contains a readable project_info.xml and return its project name and version.",
+					"syntax": "check <absolute-folder-path>",
+					"command": {
+						"argv": [
+							"hise-cli",
+							"project",
+							"check",
+							"D:\\My Project",
+							"--agent"
+						],
+						"display": "hise-cli project check \"D:\\\\My Project\" --agent"
+					},
+					"tags": [
+						"project",
+						"check",
+						"read-only",
+						"local"
+					],
+					"aliases": [],
+					"contexts": [],
+					"agentRelevance": "medium",
+					"danger": false,
+					"help": {
+						"visibility": "common",
+						"order": 1
+					},
+					"surfaces": [
+						"cli",
+						"tui"
+					],
+					"recipes": {
+						"cli": {
+							"title": "CLI",
+							"argv": [
+								"hise-cli",
+								"project",
+								"check",
+								"D:\\My Project",
+								"--agent"
+							],
+							"display": "hise-cli project check \"D:\\\\My Project\" --agent"
+						},
+						"tui": {
+							"title": "TUI",
+							"lines": [
+								"/project",
+								"check \"D:\\\\My Project\""
+							],
+							"display": "/project\ncheck \"D:\\\\My Project\""
+						}
+					},
+					"notes": [
+						"For the current directory use hise-cli project check \"$PWD\" in bash or hise-cli project check \"%CD%\" in CMD. Quote paths containing spaces or shell metacharacters. A readable project_info.xml is sufficient; missing Name or Version yields null. No HISE connection is needed."
+					]
+				},
+				{
 					"id": "project.show",
 					"title": "Show project data",
 					"purpose": "List projects, settings, project files, preprocessors, or the project tree.",
@@ -5973,7 +6031,7 @@ export const GENERATED_AGENT_CONTEXT = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 1
+						"order": 2
 					},
 					"surfaces": [
 						"cli",
@@ -6058,7 +6116,7 @@ export const GENERATED_AGENT_CONTEXT = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 2
+						"order": 3
 					},
 					"surfaces": [
 						"cli",
@@ -6115,7 +6173,7 @@ export const GENERATED_AGENT_CONTEXT = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 3
+						"order": 4
 					},
 					"surfaces": [
 						"cli",
@@ -6196,7 +6254,7 @@ export const GENERATED_AGENT_CONTEXT = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 4
+						"order": 5
 					},
 					"surfaces": [
 						"cli",
@@ -6279,7 +6337,7 @@ export const GENERATED_AGENT_CONTEXT = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 5
+						"order": 6
 					},
 					"surfaces": [
 						"cli",
@@ -6360,7 +6418,7 @@ export const GENERATED_AGENT_CONTEXT = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 6
+						"order": 7
 					},
 					"surfaces": [
 						"cli",
@@ -6419,7 +6477,7 @@ export const GENERATED_AGENT_CONTEXT = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 7
+						"order": 8
 					},
 					"surfaces": [
 						"cli",
@@ -6524,7 +6582,7 @@ export const GENERATED_AGENT_CONTEXT = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 8
+						"order": 9
 					},
 					"surfaces": [
 						"cli",
@@ -6600,7 +6658,7 @@ export const GENERATED_AGENT_CONTEXT = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 9
+						"order": 10
 					},
 					"surfaces": [
 						"cli",
@@ -6681,7 +6739,7 @@ export const GENERATED_AGENT_CONTEXT = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 10
+						"order": 11
 					},
 					"surfaces": [
 						"cli",
@@ -6737,7 +6795,7 @@ export const GENERATED_AGENT_CONTEXT = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 11
+						"order": 12
 					},
 					"surfaces": [
 						"cli",
@@ -6805,7 +6863,7 @@ export const GENERATED_AGENT_CONTEXT = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 12
+						"order": 13
 					},
 					"surfaces": [
 						"cli",

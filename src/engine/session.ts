@@ -103,6 +103,7 @@ export class Session implements SessionContext, CommandSession {
 	globScriptFiles?: (pattern: string) => Promise<string[]>;
 
 	// ── File I/O hooks for /analyse mode ────────────────────────────
+	readTextFile?: (path: string) => Promise<string>;
 	readBinaryFile?: (path: string) => Promise<Uint8Array>;
 	writeTextFile?: (path: string, content: string) => Promise<void>;
 	listDirectory?: (dir: string) => Promise<Array<{ name: string; isDir: boolean }>>;

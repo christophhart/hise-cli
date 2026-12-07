@@ -106,6 +106,10 @@ hise-cli script diagnose_css UI/style.css --agent
 
 The root diagnostic command accepts inline HiseScript source or a file path, optionally combined with `--code` to diagnose an unsaved buffer in the context of that included file: `hise-cli diagnose Scripts/Main.js`, `hise-cli diagnose --code "Console.print(1);"`, or `hise-cli diagnose Scripts/Main.js --code "Console.print(undefined)"`. A file path may be absolute, relative to the project's Scripts folder, or relative to the project folder; it must resolve to a file in HISE's included-files list, otherwise diagnosis fails. When both are supplied, HISE uses the path to resolve the include context and the code as the target file's source. Diagnostics do not compile, execute, or write the code.
 
+## Project mode local check
+
+`hise-cli project check <absolute-folder-path>` reads `project_info.xml` in the given folder locally (no HISE connection). A readable file is enough to recognize the project; the result includes its path, name, and version (null if an attribute is absent). Quote paths with whitespace or shell metacharacters. For the current directory use `hise-cli project check "$PWD"` in bash or `hise-cli project check "%CD%"` in CMD. Relative paths are rejected.
+
 ## Sequence Mode
 
 Sequence mode supports MIDI definitions and UI interaction-test definitions. MIDI
