@@ -316,9 +316,9 @@ function embeddedSyntax(command) {
 
 const contractLines = [
 	"HISE CLI CONTRACT",
-	"Pass these forms to hise_command.argv. Omit the hise-cli executable and --agent flag.",
-	"Use exact path strings returned by tree commands. Builder module and chain paths are dot-separated (for example Master Chain.FX Chain); never use slash paths or split a returned chain path.",
-	"Set enum and ComboBox parameters with an exact item label, never a numeric index. Inspect choices with builder show --module <path> --param <param> instead of guessing.",
+	"hise_command.argv: omit hise-cli and --agent.",
+	"Use exact tree paths. Builder module and chain paths use dots (Master Chain.FX Chain); never split them or use slashes.",
+	"Set enum and ComboBox parameters by exact label, never index. Check choices with builder show --module <path> --param <param>.",
 	"Use hise_help for details; use hise_research for unfamiliar APIs or semantics.",
 ];
 for (const mode of agentModes) {

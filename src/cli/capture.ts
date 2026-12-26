@@ -15,8 +15,8 @@ export class CapturingHiseConnection implements HiseConnection {
 		return this.connection.get(endpoint);
 	}
 
-	async post(endpoint: string, body: object): Promise<HiseResponse> {
-		const response = await this.connection.post(endpoint, body);
+	async post(endpoint: string, body: object, signal?: AbortSignal): Promise<HiseResponse> {
+		const response = await this.connection.post(endpoint, body, signal);
 		this.lastPostCall = { endpoint, body, response };
 		return response;
 	}

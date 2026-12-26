@@ -4714,7 +4714,7 @@ export const GENERATED_AGENT_CONTEXT = {
 		{
 			"id": "hise",
 			"title": "HISE runtime control",
-			"summary": "Launch, inspect, capture, profile, and shut down the running HISE application.",
+			"summary": "Launch and shut down HISE, inspect processing specs, capture screenshots, profile performance, and render offline audio.",
 			"vocabulary": "",
 			"invocation": [],
 			"notes": [
@@ -4921,6 +4921,144 @@ export const GENERATED_AGENT_CONTEXT = {
 					}
 				},
 				{
+					"id": "hise.specs",
+					"title": "Processing specifications",
+					"purpose": "Query the active sample rate, block size, channel count and event raster for offline rendering.",
+					"syntax": "specs",
+					"command": {
+						"argv": [
+							"hise-cli",
+							"hise",
+							"specs",
+							"--agent"
+						],
+						"display": "hise-cli hise specs --agent"
+					},
+					"tags": [
+						"hise",
+						"audio",
+						"processing",
+						"specs",
+						"sample-rate",
+						"offline"
+					],
+					"aliases": [
+						"processing specs",
+						"audio context"
+					],
+					"contexts": [],
+					"agentRelevance": "medium",
+					"danger": false,
+					"help": {
+						"visibility": "common",
+						"order": 3
+					},
+					"surfaces": [
+						"cli"
+					],
+					"recipes": {
+						"cli": {
+							"title": "CLI",
+							"argv": [
+								"hise-cli",
+								"hise",
+								"specs",
+								"--agent"
+							],
+							"display": "hise-cli hise specs --agent"
+						}
+					},
+					"notes": [
+						"Use SampleRate, BlockSize, NumChannels and EventRaster as expectations when generating a reference with snex_compiler process --export-metadata. They are not overrides."
+					]
+				},
+				{
+					"id": "hise.render",
+					"title": "Render offline audio",
+					"purpose": "Replay a snex_compiler JSON sidecar through the active HISE chain and write a float32 WAV.",
+					"syntax": "render --input <metadata.json> --output <file.wav> [--processor-id <id>]",
+					"command": {
+						"argv": [
+							"hise-cli",
+							"hise",
+							"render",
+							"--input",
+							"reference.json",
+							"--output",
+							"rendered.wav",
+							"--processor-id",
+							"ProbeFX",
+							"--agent"
+						],
+						"display": "hise-cli hise render --input reference.json --output rendered.wav --processor-id ProbeFX --agent"
+					},
+					"tags": [
+						"hise",
+						"audio",
+						"offline",
+						"render",
+						"wav",
+						"metadata",
+						"automation",
+						"midi",
+						"snex_compiler"
+					],
+					"aliases": [
+						"offline render",
+						"render wav",
+						"replay metadata"
+					],
+					"contexts": [],
+					"agentRelevance": "medium",
+					"danger": false,
+					"help": {
+						"visibility": "common",
+						"order": 4
+					},
+					"surfaces": [
+						"cli"
+					],
+					"recipes": {
+						"cli": {
+							"title": "CLI",
+							"argv": [
+								"hise-cli",
+								"hise",
+								"render",
+								"--input",
+								"reference.json",
+								"--output",
+								"rendered.wav",
+								"--processor-id",
+								"ProbeFX",
+								"--agent"
+							],
+							"display": "hise-cli hise render --input reference.json --output rendered.wav --processor-id ProbeFX --agent"
+						}
+					},
+					"examples": [
+						{
+							"title": "Replay without a default processor",
+							"argv": [
+								"hise-cli",
+								"hise",
+								"render",
+								"--input",
+								"reference.json",
+								"--output",
+								"rendered.wav",
+								"--json"
+							],
+							"display": "hise-cli hise render --input reference.json --output rendered.wav --json"
+						}
+					],
+					"notes": [
+						"Both --input and --output resolve relative paths (including bare filenames) from the shell working directory, not the HISE project, matching snex_compiler.",
+						"Use the JSON sidecar from snex_compiler process --export-metadata as --input. The output directory must already exist.",
+						"The optional --processor-id supplies the default target for unqualified parameter IDs. HISE validates the metadata against its active processing specs."
+					]
+				},
+				{
 					"id": "hise.screenshot",
 					"title": "Screenshot",
 					"purpose": "Capture the HISE interface or a component screenshot.",
@@ -4951,7 +5089,7 @@ export const GENERATED_AGENT_CONTEXT = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 3
+						"order": 5
 					},
 					"surfaces": [
 						"cli",
@@ -5034,7 +5172,7 @@ export const GENERATED_AGENT_CONTEXT = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 4
+						"order": 6
 					},
 					"surfaces": [
 						"cli",
@@ -5094,7 +5232,7 @@ export const GENERATED_AGENT_CONTEXT = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 5
+						"order": 7
 					},
 					"surfaces": [
 						"cli",
@@ -5170,7 +5308,7 @@ export const GENERATED_AGENT_CONTEXT = {
 					"danger": false,
 					"help": {
 						"visibility": "common",
-						"order": 6
+						"order": 8
 					},
 					"surfaces": [
 						"cli",

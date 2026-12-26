@@ -13,6 +13,8 @@ export type CliParseResult =
 	| { kind: "update"; check: boolean }
 	| { kind: "version"; output: CliOutputOptions }
 	| { kind: "status"; output: CliOutputOptions }
+	| { kind: "hise-specs"; output: CliOutputOptions }
+	| { kind: "hise-render"; input: string; wav: string; processorId?: string; output: CliOutputOptions }
 	| { kind: "agent-context"; query: AgentContextQuery; output: CliOutputOptions }
 	| { kind: "which"; query: string; limit: number; surface: "cli" | "tui"; output: CliOutputOptions }
 	| { kind: "how"; query: string; surface: "cli" | "tui"; mode?: "builder" | "dsp" | "ui"; output: CliOutputOptions }
@@ -1305,6 +1307,27 @@ export function parseCliArgs(argv: string[], commands: CommandEntry[]): CliParse
 
 	if (first === "mcp") {
 		return parseMcpArgs(args, output);
+	}
+
+	if (first === "hise" || first === "-hise" || first === "--hise") {
+		if (args[1] === "specs") {
+			if (args.length !== 2) return { kind: "error", message: "Usage: hise-cli hise specs" };
+			return { kind: "hise-specs", output };
+		}
+		if (args[1] === "render") {
+			const pairs = parseFlagPairs(args.slice(2), new Set());
+			if ("error" in pairs) return { kind: "error", message: pairs.error };
+			const flags = new Map<string, string>();
+			for (const { flag, value } of pairs) {
+				if (!["input", "output", "processor-id"].includes(flag)) return { kind: "error", message: `Unknown render option: --${flag}` };
+				if (flags.has(flag)) return { kind: "error", message: `--${flag} can only be provided once` };
+				flags.set(flag, value);
+			}
+			const input = flags.get("input");
+			const wav = flags.get("output");
+			if (!input || !wav) return { kind: "error", message: "Usage: hise-cli hise render --input <metadata.json> --output <file.wav> [--processor-id <id>]" };
+			return { kind: "hise-render", input, wav, processorId: flags.get("processor-id"), output };
+		}
 	}
 
 	const directNamespace = first === "builder" || first === "-builder"

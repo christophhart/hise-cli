@@ -48,7 +48,7 @@ export function isEnvelopeResponse(
 
 export interface HiseConnection {
 	get(endpoint: string): Promise<HiseResponse>;
-	post(endpoint: string, body: object): Promise<HiseResponse>;
+	post(endpoint: string, body: object, signal?: AbortSignal): Promise<HiseResponse>;
 	probe(): Promise<boolean>;
 	destroy(): void;
 }
@@ -71,7 +71,11 @@ export class HttpHiseConnection implements HiseConnection {
 				signal: this.abortController?.signal,
 			});
 			if (!response.ok) {
-				return { error: true, message: `${response.status} — ${endpoint} not found` };
+				try {
+					const body = await response.json() as HiseResponse;
+					if (body && typeof body === "object" && (isErrorResponse(body) || (isEnvelopeResponse(body) && !body.success))) return body;
+				} catch { /* Non-JSON HTTP error. */ }
+				return { error: true, message: `${response.status} — ${endpoint} failed` };
 			}
 			return (await response.json()) as HiseResponse;
 		} catch {
@@ -79,14 +83,14 @@ export class HttpHiseConnection implements HiseConnection {
 		}
 	}
 
-	async post(endpoint: string, body: object): Promise<HiseResponse> {
+	async post(endpoint: string, body: object, signal?: AbortSignal): Promise<HiseResponse> {
 		const url = `${this.baseUrl}${endpoint}`;
 		try {
 			const response = await fetch(url, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify(body),
-				signal: this.abortController?.signal,
+				signal: signal ?? this.abortController?.signal,
 			});
 			if (!response.ok) {
 				// Try to parse error body, fall back to status code

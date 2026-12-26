@@ -107,6 +107,74 @@ function createDataLoaderWithWizard(): DataLoader {
 	};
 }
 
+describe("hise offline audio CLI", () => {
+	const run = (connection: MockHiseConnection, ...args: string[]) => executeCliCommand(
+		["node", "hise-cli", "hise", ...args, "--json"], getCliCommands(), createDataLoader(), connection,
+	);
+
+	it("queries the active processing context without a status preflight", async () => {
+		const specs = { SampleRate: 48000, BlockSize: 512, NumChannels: 2, EventRaster: 8 };
+		const connection = new MockHiseConnection().onGet("/api/testing/processing_specs", () => ({
+			success: true, logs: [], errors: [], ...specs,
+		}));
+		expect(await run(connection, "specs")).toMatchObject({ payload: { ok: true, value: specs } });
+		expect(connection.calls).toEqual([{ method: "GET", endpoint: "/api/testing/processing_specs" }]);
+	});
+
+	it.each([[], ["--input", "x"], ["--output", "x.wav"], ["--input", "x", "--output", "x.wav", "--processor-id"],
+		["--input", "x", "--output", "x.wav", "--input=y"], ["--input=x", "--output=x.wav", "--tempo=1"],
+	])("rejects invalid render arguments (%s)", async (...args) => {
+		const connection = new MockHiseConnection();
+		expect(await run(connection, "render", ...args)).toMatchObject({ kind: "error" });
+		expect(connection.calls).toEqual([]);
+	});
+
+	it("passes through sidecar events and resolves bare paths against cwd", async () => {
+		const folder = await mkdtemp(join(tmpdir(), "hise offline "));
+		const metadata = {
+			ParameterEvents: [{ ID: "Gain", Timestamp: 7, Value: 0.125 }],
+			HiseEvents: [{ Type: "NoteOn", Number: 60, Timestamp: 11 }],
+		};
+		const connection = new MockHiseConnection().onPost("/api/testing/render", () => ({
+			success: false, logs: [], errors: [{ errorMessage: "unaligned", callstack: [] }],
+		}));
+		const cwd = vi.spyOn(process, "cwd").mockReturnValue(folder);
+		try {
+			await writeFile(join(folder, "input.json"), JSON.stringify(metadata));
+			const args = ["render", "--input", "input.json", "--output", "out file.wav"];
+			const result = await run(connection, ...args, "--processor-id", "Probe FX");
+			expect(result).toMatchObject({ payload: { ok: false, code: "hise_api_error", error: "unaligned" } });
+			const body = { metadata, output: join(folder, "out file.wav") };
+			expect(connection.calls).toEqual([{ method: "POST", endpoint: "/api/testing/render", body: { ...body, processorId: "Probe FX" } }]);
+			await run(connection, ...args);
+			expect(connection.calls[1].body).toStrictEqual(body);
+		} finally {
+			cwd.mockRestore();
+			await rm(folder, { recursive: true, force: true });
+		}
+	});
+
+	it("rejects unreadable or malformed inputs and unsafe destinations before posting", async () => {
+		const folder = await mkdtemp(join(tmpdir(), "hise-invalid-"));
+		const input = join(folder, "sidecar.wav");
+		const connection = new MockHiseConnection();
+		const render = (wav: string) => run(connection, "render", "--input", input, "--output", wav);
+		try {
+			for (const contents of [undefined, "{", "[]", "null"]) {
+				if (contents) await writeFile(input, contents);
+				expect(await render("out.wav")).toMatchObject({ payload: { ok: false } });
+			}
+			await writeFile(input, "{}");
+			for (const path of [input, "out.txt"]) {
+				expect(await render(path)).toMatchObject({ payload: { ok: false, code: "usage_error" } });
+			}
+			expect(connection.calls).toEqual([]);
+		} finally {
+			await rm(folder, { recursive: true, force: true });
+		}
+	});
+});
+
 describe("executeCliCommand", () => {
 	it("returns compact semantic JSON for script values", async () => {
 		mockObserverFetch();

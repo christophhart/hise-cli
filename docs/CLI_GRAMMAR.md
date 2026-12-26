@@ -137,6 +137,11 @@ converts them to relative `delay` values for `/api/testing/e2e`. A positive
 `for` duration keeps mouse interactions active; screenshots and evaluations may
 run during that interval.
 
+Offline audio uses two shell-only `hise` commands, independent of sequence mode:
+
+- `hise-cli hise specs` queries the active processing context. Use the returned values as expectations, not overrides, for `snex_compiler process --export-metadata`.
+- `hise-cli hise render --input <metadata.json> --output <file.wav> [--processor-id <id>]` sends the JSON sidecar unchanged to HISE. The optional processor ID resolves unqualified parameter IDs. Both paths, including bare filenames, are relative to the shell working directory unless absolute, **not** to the HISE project. This matches `snex_compiler`. Use distinct files and an existing destination directory.
+
 CSS inspection is split into two endpoint-backed commands:
 
 - `ui query_css --module <id> --component <id>` returns the component's selectors and resolved CSS properties.

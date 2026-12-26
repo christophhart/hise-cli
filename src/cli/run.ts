@@ -17,7 +17,7 @@ import type { WizardHandlerRegistry } from "../engine/wizard/handler-registry.js
 import { createNodePhaseExecutor } from "../tui/nodePhaseExecutor.js";
 import { registerUpdateHandlers } from "../tui/wizard-handlers/index.js";
 import { isAbsolutePath, isExplicitRelative } from "../engine/session.js";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, isAbsolute, normalize, relative, resolve, sep } from "node:path";
 import { watch } from "node:fs";
 import type { ModeId } from "../engine/modes/mode.js";
@@ -80,6 +80,13 @@ export async function executeCliCommand(
 	const parsed = parseCliArgs(argv, commands);
 	if (parsed.kind === "run") {
 		return executeRunCommand(parsed, dataLoader, opts);
+	}
+	if (parsed.kind === "hise-specs" || parsed.kind === "hise-render") {
+		const connection = opts.connectionOverride ?? new HttpHiseConnection();
+		const payload = parsed.kind === "hise-specs"
+			? serializeHiseEnvelope(await connection.get("/api/testing/processing_specs"))
+			: await renderOffline(parsed, connection);
+		return finalizeJsonPayload(payload, parsed.output);
 	}
 	if (parsed.kind === "script-api") {
 		return executeScriptApiCommand(parsed.command, parsed.useMock, parsed.output, opts, dataLoader);
@@ -700,6 +707,42 @@ async function executeScriptApiCommand(
 	} finally {
 		if (!opts.connectionOverride) connection.destroy();
 	}
+}
+
+async function renderOffline(
+	args: Extract<ReturnType<typeof parseCliArgs>, { kind: "hise-render" }>,
+	connection: HiseConnection,
+): Promise<CliOutputPayload> {
+	// Match snex_compiler: even bare filenames are relative to the shell, not the project.
+	const input = resolve(args.input);
+	const output = resolve(args.wav);
+	if (extname(output).toLowerCase() !== ".wav") return cliError("usage_error", "--output must be a .wav file");
+	if (input === output) return cliError("usage_error", "--input and --output must be different files");
+
+	let metadata: unknown;
+	try {
+		metadata = JSON.parse(await readFile(input, "utf-8"));
+	} catch (error) {
+		return cliError("execution_error", `Failed to read metadata JSON ${input}: ${String(error)}`);
+	}
+	if (!isRecord(metadata)) return cliError("validation_error", "--input must contain a JSON object");
+
+	// Also protect the sidecar when the paths are aliases (links or case variants).
+	const destination = await stat(output).catch(() => null);
+	if (destination) {
+		const source = await stat(input).catch(() => null);
+		if (source && source.dev === destination.dev && source.ino === destination.ino) {
+			return cliError("usage_error", "--input and --output must be different files");
+		}
+	}
+
+	// The worker can take 30 seconds before cancellation and audio cleanup begin.
+	const response = await connection.post("/api/testing/render", {
+		...(args.processorId ? { processorId: args.processorId } : {}),
+		output,
+		metadata,
+	}, AbortSignal.timeout(60_000));
+	return serializeHiseEnvelope(response);
 }
 
 async function executeCssApiCommand(
